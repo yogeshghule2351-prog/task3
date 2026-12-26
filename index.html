@@ -1,0 +1,876 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Responsive SaaS product pricing cards with Monthly/Yearly billing toggle, highlighted Popular plan, and accessible hover animations.">
+  <title>CloudNest Pricing — Responsive Product Pricing Cards</title>
+  <style>
+    /* ==========================================================================
+       1. Design Tokens & Base Styles (WCAG AA >= 4.5:1 Contrast)
+       ========================================================================== */
+    :root {
+      --bg: #f8fafc;
+      --surface: #ffffff;
+      --ink: #0f172a;           /* 17.4:1 on #ffffff */
+      --ink-muted: #475569;     /* 7.5:1 on #ffffff */
+      --brand: #1d4ed8;         /* 6.7:1 with #ffffff text */
+      --brand-hover: #1e40af;   /* 8.6:1 with #ffffff text */
+      --brand-soft: #eff6ff;
+      --brand-ring: rgba(29, 78, 216, 0.25);
+      --accent-green-bg: #d1fae5;
+      --accent-green-ink: #065f46; /* 7.9:1 on #d1fae5 */
+      --accent-amber-bg: #fef3c7;
+      --accent-amber-ink: #92400e; /* 6.6:1 on #fef3c7 */
+      --border: #e2e8f0;
+      --radius-lg: 1.125rem;
+      --radius-md: 0.75rem;
+      --radius-pill: 999px;
+      --shadow-card: 0 4px 16px rgba(15, 23, 42, 0.06);
+      --shadow-card-hover: 0 18px 36px rgba(15, 23, 42, 0.14);
+      --shadow-popular: 0 12px 30px rgba(29, 78, 216, 0.16);
+      --shadow-popular-hover: 0 22px 42px rgba(29, 78, 216, 0.24);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      font-size: 100%;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at top center, #e0ecff 0%, rgba(248, 250, 252, 0) 48%),
+        var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Accessible keyboard focus indicator */
+    :focus-visible {
+      outline: 3px solid var(--brand);
+      outline-offset: 3px;
+    }
+
+    main {
+      flex: 1;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 72rem;
+      margin: 0 auto;
+      padding: 0 1.25rem;
+    }
+
+    /* ==========================================================================
+       2. Pricing Section Header & Billing Toggle
+       ========================================================================== */
+    .pricing-section {
+      padding: 3rem 0 4rem;
+    }
+
+    .pricing-header {
+      text-align: center;
+      max-width: 40rem;
+      margin: 0 auto 3rem;
+    }
+
+    .eyebrow {
+      display: inline-block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--brand);
+      background-color: var(--brand-soft);
+      padding: 0.35rem 0.9rem;
+      border-radius: var(--radius-pill);
+      margin-bottom: 0.9rem;
+    }
+
+    .pricing-header h2 {
+      margin: 0 0 0.75rem;
+      font-size: clamp(1.85rem, 4vw, 2.75rem);
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: var(--ink);
+    }
+
+    .pricing-subtitle {
+      margin: 0 0 2rem;
+      font-size: 1.05rem;
+      color: var(--ink-muted);
+    }
+
+    /* Toggle Button Group */
+    .billing-toggle-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.65rem;
+    }
+
+    .billing-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.3rem;
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-pill);
+      box-shadow: var(--shadow-card);
+    }
+
+    .toggle-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--ink-muted);
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 0.6rem 1.35rem;
+      min-height: 2.75rem;
+      border-radius: var(--radius-pill);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      transition: background-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .toggle-btn:hover:not(.active) {
+      color: var(--ink);
+      background-color: var(--bg);
+    }
+
+    .toggle-btn.active {
+      background-color: var(--brand);
+      color: #ffffff;
+      box-shadow: 0 4px 12px rgba(29, 78, 216, 0.28);
+    }
+
+    .save-pill {
+      display: inline-block;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 0.15rem 0.5rem;
+      border-radius: var(--radius-pill);
+      background-color: var(--accent-green-bg);
+      color: var(--accent-green-ink);
+      line-height: 1.3;
+    }
+
+    .toggle-btn.active .save-pill {
+      background-color: #ffffff;
+      color: var(--brand);
+    }
+
+    .billing-status {
+      margin: 0;
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      min-height: 1.4rem;
+    }
+
+    /* ==========================================================================
+       3. Pricing Cards Grid (3 Columns Desktop)
+       ========================================================================== */
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.75rem;
+      align-items: stretch;
+      padding-top: 0.75rem;
+    }
+
+    .card {
+      position: relative;
+      background-color: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 2.25rem 1.85rem 2rem;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+    }
+
+    .card:hover {
+      transform: translateY(-6px);
+      box-shadow: var(--shadow-card-hover);
+      border-color: #93c5fd;
+    }
+
+    /* Highlighted Popular Card */
+    .card--popular {
+      border: 2px solid var(--brand);
+      box-shadow: var(--shadow-popular);
+      transform: scale(1.03);
+      z-index: 2;
+      background: linear-gradient(180deg, #f8fbff 0%, #ffffff 32%);
+    }
+
+    .card--popular:hover {
+      transform: translateY(-6px) scale(1.03);
+      box-shadow: var(--shadow-popular-hover);
+      border-color: var(--brand-hover);
+    }
+
+    /* Card Badge Ribbons */
+    .card-ribbon {
+      position: absolute;
+      top: -0.85rem;
+      right: 1.5rem;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      padding: 0.3rem 0.85rem;
+      border-radius: var(--radius-pill);
+      box-shadow: 0 4px 10px rgba(15, 23, 42, 0.12);
+    }
+
+    .card-ribbon--popular {
+      background-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .card-ribbon--value {
+      background-color: var(--accent-amber-bg);
+      color: var(--accent-amber-ink);
+      border: 1px solid #fcd34d;
+    }
+
+    /* Plan Header & Price */
+    .plan-name {
+      margin: 0 0 0.35rem;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .plan-desc {
+      margin: 0 0 1.5rem;
+      font-size: 0.925rem;
+      color: var(--ink-muted);
+      min-height: 3.1rem;
+    }
+
+    .price-block {
+      padding-bottom: 1.5rem;
+      margin-bottom: 1.5rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .price-row {
+      display: flex;
+      align-items: baseline;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+    }
+
+    .price {
+      margin: 0;
+      font-size: clamp(2rem, 3.2vw, 2.55rem);
+      font-weight: 800;
+      line-height: 1.1;
+      letter-spacing: -0.03em;
+      color: var(--ink);
+    }
+
+    .unit {
+      font-size: 0.925rem;
+      font-weight: 600;
+      color: var(--ink-muted);
+    }
+
+    .savings-note {
+      margin: 0.5rem 0 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--accent-green-ink);
+      min-height: 1.25rem;
+    }
+
+    /* Features List */
+    .features-list {
+      list-style: none;
+      margin: 0 0 2rem;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      flex-grow: 1;
+    }
+
+    .features-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.65rem;
+      font-size: 0.94rem;
+      color: var(--ink);
+    }
+
+    .check-icon {
+      flex: 0 0 auto;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 50%;
+      background-color: var(--brand-soft);
+      color: var(--brand);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 0.15rem;
+    }
+
+    .card--popular .check-icon {
+      background-color: var(--brand);
+      color: #ffffff;
+    }
+
+    /* Call-To-Action Buttons */
+    .cta-btn {
+      width: 100%;
+      min-height: 3rem;
+      padding: 0.8rem 1.25rem;
+      border-radius: var(--radius-md);
+      font-family: inherit;
+      font-size: 0.975rem;
+      font-weight: 700;
+      cursor: pointer;
+      border: 1.5px solid transparent;
+      transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .cta-btn--primary {
+      background-color: var(--brand);
+      color: #ffffff;
+    }
+
+    .cta-btn--primary:hover {
+      background-color: var(--brand-hover);
+      transform: translateY(-1px);
+    }
+
+    .cta-btn--secondary {
+      background-color: var(--surface);
+      color: var(--ink);
+      border-color: #cbd5e1;
+    }
+
+    .cta-btn--secondary:hover {
+      background-color: var(--brand-soft);
+      border-color: var(--brand);
+      color: var(--brand);
+      transform: translateY(-1px);
+    }
+
+    /* ==========================================================================
+       4. Accessible Selection Modal (No alert/confirm)
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1.25rem;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-dialog {
+      width: 100%;
+      max-width: 26rem;
+      background-color: var(--surface);
+      border-radius: var(--radius-lg);
+      padding: 1.75rem;
+      box-shadow: 0 24px 48px rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--border);
+    }
+
+    .modal-dialog h3 {
+      margin: 0 0 0.5rem;
+      font-size: 1.25rem;
+      color: var(--ink);
+    }
+
+    .modal-summary {
+      margin: 0 0 1.25rem;
+      font-size: 0.95rem;
+      color: var(--ink-muted);
+    }
+
+    .modal-pill {
+      display: inline-block;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--brand);
+      background-color: var(--brand-soft);
+      padding: 0.25rem 0.7rem;
+      border-radius: var(--radius-pill);
+      margin-bottom: 0.85rem;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.75rem;
+    }
+
+    .modal-close-btn {
+      padding: 0.65rem 1.25rem;
+      min-height: 2.75rem;
+      border-radius: var(--radius-md);
+      border: none;
+      background-color: var(--brand);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 0.925rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .modal-close-btn:hover {
+      background-color: var(--brand-hover);
+    }
+
+    /* ==========================================================================
+       5. Footer
+       ========================================================================== */
+    footer {
+      border-top: 1px solid var(--border);
+      background-color: var(--surface);
+      padding: 1.5rem 0;
+      text-align: center;
+      font-size: 0.875rem;
+      color: var(--ink-muted);
+    }
+
+    footer p {
+      margin: 0;
+    }
+
+    /* ==========================================================================
+       6. Responsive Breakpoint (<= 800px: Single Column, Popular First)
+       ========================================================================== */
+    @media (max-width: 800px) {
+      .pricing-section {
+        padding: 2.75rem 0 3.5rem;
+      }
+
+      .pricing-header {
+        margin-bottom: 2.25rem;
+      }
+
+      .pricing-grid {
+        grid-template-columns: 1fr;
+        gap: 1.75rem;
+        max-width: 28rem;
+        margin: 0 auto;
+      }
+
+      /* Put the Popular plan first on mobile/tablet */
+      .card--popular {
+        order: -1;
+        transform: none;
+      }
+
+      .card--popular:hover {
+        transform: translateY(-6px);
+      }
+
+      .plan-desc {
+        min-height: 0;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .billing-toggle {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .toggle-btn {
+        flex: 1 1 0;
+        justify-content: center;
+        padding: 0.6rem 0.75rem;
+        font-size: 0.875rem;
+      }
+
+      .card {
+        padding: 2rem 1.35rem 1.65rem;
+      }
+    }
+
+    /* ==========================================================================
+       7. Reduced Motion Accessibility Support
+       ========================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      .card,
+      .toggle-btn,
+      .cta-btn,
+      .modal-backdrop {
+        transition: none;
+      }
+
+      .card:hover,
+      .card--popular:hover,
+      .cta-btn--primary:hover,
+      .cta-btn--secondary:hover {
+        transform: none;
+      }
+
+      .card--popular {
+        transform: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <section class="pricing-section" aria-labelledby="pricing-heading">
+      <div class="container">
+        <div class="pricing-header">
+          <span class="eyebrow">CloudNest Plans</span>
+          <h2 id="pricing-heading">Simple, transparent pricing for every team</h2>
+          <p class="pricing-subtitle">
+            Start building for free or upgrade as your workspace grows. Switch to yearly billing anytime to save 20%.
+          </p>
+
+          <div class="billing-toggle-wrap">
+            <div class="billing-toggle" role="group" aria-label="Billing cycle">
+              <button type="button" id="monthly" class="toggle-btn active" aria-pressed="true">
+                Monthly
+              </button>
+              <button type="button" id="yearly" class="toggle-btn" aria-pressed="false">
+                Yearly <span class="save-pill">Save 20%</span>
+              </button>
+            </div>
+            <p id="billing-status" class="billing-status" aria-live="polite">
+              Showing monthly prices
+            </p>
+          </div>
+        </div>
+
+        <div class="pricing-grid">
+          <!-- Plan 1: Starter -->
+          <article class="card">
+            <h3 class="plan-name">Starter</h3>
+            <p class="plan-desc">Essential tools for solo developers and side projects getting off the ground.</p>
+
+            <div class="price-block">
+              <div class="price-row">
+                <p class="price" data-monthly="₹399" data-yearly="₹3,830">₹399</p>
+                <span class="unit">per month</span>
+              </div>
+              <p class="savings-note" data-monthly="Billed monthly · Cancel anytime" data-yearly="Save ₹958 per year (20% off)">
+                Billed monthly · Cancel anytime
+              </p>
+            </div>
+
+            <ul class="features-list" aria-label="Starter plan features">
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Up to 3 active workspaces</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>10 GB encrypted cloud storage</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Standard analytics &amp; weekly reports</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Email support within 24 hours</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Custom subdomain hosting</span>
+              </li>
+            </ul>
+
+            <button type="button" class="cta-btn cta-btn--secondary" data-plan="Starter">
+              Get Started
+            </button>
+          </article>
+
+          <!-- Plan 2: Pro (Highlighted Popular) -->
+          <article class="card card--popular">
+            <span class="card-ribbon card-ribbon--popular">Most Popular</span>
+            <h3 class="plan-name">Pro</h3>
+            <p class="plan-desc">Live analytics, priority support, and custom domains for growing builders.</p>
+
+            <div class="price-block">
+              <div class="price-row">
+                <p class="price" data-monthly="₹899" data-yearly="₹8,630">₹899</p>
+                <span class="unit">per month</span>
+              </div>
+              <p class="savings-note" data-monthly="Billed monthly · Cancel anytime" data-yearly="Save ₹2,158 per year (20% off)">
+                Billed monthly · Cancel anytime
+              </p>
+            </div>
+
+            <ul class="features-list" aria-label="Pro plan features">
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Unlimited active workspaces</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>100 GB encrypted cloud storage</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Real-time analytics &amp; CSV exports</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Priority chat &amp; email support</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Custom domain with free SSL</span>
+              </li>
+            </ul>
+
+            <button type="button" class="cta-btn cta-btn--primary" data-plan="Pro">
+              Start Pro Trial
+            </button>
+          </article>
+
+          <!-- Plan 3: Team (Best Value) -->
+          <article class="card">
+            <span class="card-ribbon card-ribbon--value">Best Value</span>
+            <h3 class="plan-name">Team</h3>
+            <p class="plan-desc">Role-based controls, expanded storage, and dedicated SLA for teams.</p>
+
+            <div class="price-block">
+              <div class="price-row">
+                <p class="price" data-monthly="₹1,999" data-yearly="₹19,190">₹1,999</p>
+                <span class="unit">per month</span>
+              </div>
+              <p class="savings-note" data-monthly="Billed monthly · Cancel anytime" data-yearly="Save ₹4,798 per year (20% off)">
+                Billed monthly · Cancel anytime
+              </p>
+            </div>
+
+            <ul class="features-list" aria-label="Team plan features">
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Up to 15 team members included</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>1 TB shared cloud storage</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Role-based permissions &amp; audit logs</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>Dedicated manager &amp; 99.9% uptime SLA</span>
+              </li>
+              <li>
+                <span class="check-icon" aria-hidden="true">
+                  <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path d="M2.25 6.25L4.75 8.75L9.75 3.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+                <span>SSO authentication &amp; API webhooks</span>
+              </li>
+            </ul>
+
+            <button type="button" class="cta-btn cta-btn--secondary" data-plan="Team">
+              Choose Team
+            </button>
+          </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Accessible Plan Selection Modal -->
+  <div id="plan-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="modal-title" hidden>
+    <div class="modal-dialog">
+      <span id="modal-badge" class="modal-pill">Monthly Billing</span>
+      <h3 id="modal-title">Plan Selected</h3>
+      <p id="modal-summary" class="modal-summary"></p>
+      <div class="modal-actions">
+        <button type="button" id="modal-close" class="modal-close-btn">Continue</button>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <div class="container">
+      <p>&copy; 2026 Yogesh Ghule · CloudNest Demo Pricing Component</p>
+    </div>
+  </footer>
+
+  <script>
+    (function () {
+      var buttons = {
+        monthly: document.getElementById("monthly"),
+        yearly: document.getElementById("yearly")
+      };
+      var prices = document.querySelectorAll(".price");
+      var units = document.querySelectorAll(".unit");
+      var notes = document.querySelectorAll(".savings-note");
+      var billingStatus = document.getElementById("billing-status");
+      var ctaButtons = document.querySelectorAll(".cta-btn");
+
+      var modal = document.getElementById("plan-modal");
+      var modalBadge = document.getElementById("modal-badge");
+      var modalTitle = document.getElementById("modal-title");
+      var modalSummary = document.getElementById("modal-summary");
+      var modalClose = document.getElementById("modal-close");
+
+      var currentPeriod = "monthly";
+      var lastFocusedTrigger = null;
+
+      function setPeriod(period) {
+        currentPeriod = period;
+
+        prices.forEach(function (priceEl) {
+          priceEl.textContent = priceEl.dataset[period];
+        });
+
+        units.forEach(function (unitEl) {
+          unitEl.textContent = period === "monthly" ? "per month" : "per year";
+        });
+
+        notes.forEach(function (noteEl) {
+          noteEl.textContent = noteEl.dataset[period];
+        });
+
+        Object.keys(buttons).forEach(function (key) {
+          var isSelected = key === period;
+          buttons[key].setAttribute("aria-pressed", String(isSelected));
+          buttons[key].classList.toggle("active", isSelected);
+        });
+
+        billingStatus.textContent =
+          period === "monthly"
+            ? "Showing monthly prices"
+            : "Showing yearly prices — 20% discount applied";
+      }
+
+      function openModal(planName, priceText, triggerEl) {
+        lastFocusedTrigger = triggerEl;
+        var cycleLabel = currentPeriod === "monthly" ? "Monthly Billing" : "Yearly Billing (20% Off)";
+        var unitLabel = currentPeriod === "monthly" ? "per month" : "per year";
+
+        modalBadge.textContent = cycleLabel;
+        modalTitle.textContent = planName + " Plan Selected";
+        modalSummary.textContent =
+          "You selected the " +
+          planName +
+          " plan at " +
+          priceText +
+          " " +
+          unitLabel +
+          ". No payment is charged in this demo.";
+
+        modal.hidden = false;
+        requestAnimationFrame(function () {
+          modal.classList.add("open");
+          modalClose.focus();
+        });
+      }
+
+      function closeModal() {
+        modal.classList.remove("open");
+        modal.hidden = true;
+        if (lastFocusedTrigger) {
+          lastFocusedTrigger.focus();
+        }
+      }
+
+      buttons.monthly.addEventListener("click", function () {
+        setPeriod("monthly");
+      });
+
+      buttons.yearly.addEventListener("click", function () {
+        setPeriod("yearly");
+      });
+
+      ctaButtons.forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          var card = btn.closest(".card");
+          var priceEl = card ? card.querySelector(".price") : null;
+          var priceText = priceEl ? priceEl.textContent : "";
+          openModal(btn.dataset.plan, priceText, btn);
+        });
+      });
+
+      modalClose.addEventListener("click", closeModal);
+
+      modal.addEventListener("click", function (event) {
+        if (event.target === modal) {
+          closeModal();
+        }
+      });
+
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !modal.hidden) {
+          closeModal();
+        }
+      });
+
+      setPeriod("monthly");
+    })();
+  </script>
+</body>
+</html>
